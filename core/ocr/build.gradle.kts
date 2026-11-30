@@ -21,7 +21,7 @@ android {
 
 dependencies {
     implementation(project(":core:model"))
-
+    implementation(libs.androidx.core.ktx)
     implementation(libs.onnxruntime.android)
     implementation(libs.opencv)
 

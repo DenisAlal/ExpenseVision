@@ -82,7 +82,7 @@ class PaddleOcrEngine(context: Context) : OcrEngine, Closeable {
         private const val REC_NAME = "cyrillic_PP-OCRv5_rec_mobile.onnx"
         private const val KEYS_NAME = "ppocrv5_cyrillic_dict.txt"
 
-        private const val MAX_SIDE_LEN = 960
+        private const val MAX_SIDE_LEN = 1280
         private const val PADDING = 0
         private const val BOX_SCORE_THRESH = 0.6f
         private const val BOX_THRESH = 0.3f

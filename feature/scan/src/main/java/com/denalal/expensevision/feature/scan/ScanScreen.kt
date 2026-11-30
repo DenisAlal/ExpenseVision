@@ -1,10 +1,11 @@
 package com.denalal.expensevision.feature.scan
 
-import android.app.Activity
-import android.graphics.BitmapFactory
+import android.Manifest
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,80 +27,74 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.denalal.expensevision.core.model.CategoryType
 import com.denalal.expensevision.core.model.ReceiptDraftModel
-import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
-import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
-import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.denalal.expensevision.feature.scan.component.CameraCapture
+import com.denalal.expensevision.feature.scan.component.CropEditor
+
 
 @Composable
 fun ScanScreen() {
     val vm: ScanViewModel = hiltViewModel()
     val state by vm.state.collectAsState()
-
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
 
-    val scanner = remember {
-        GmsDocumentScanning.getClient(
-            GmsDocumentScannerOptions.Builder()
-                .setGalleryImportAllowed(false)
-                .setPageLimit(1)
-                .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
-                .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
-                .build()
+    var granted by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.CAMERA
+            ) == PackageManager.PERMISSION_GRANTED
         )
     }
-
-    val scanLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartIntentSenderForResult(),
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            val uri = GmsDocumentScanningResult.fromActivityResultIntent(result.data)
-                ?.pages?.firstOrNull()?.imageUri
-            if (uri != null) {
-                scope.launch {
-                    val bitmap = withContext(Dispatchers.IO) {
-                        context.contentResolver.openInputStream(uri)
-                            ?.use { BitmapFactory.decodeStream(it) }
-                    }
-                    if (bitmap != null) vm.onImageScanned(bitmap)
-                }
-            }
+    val permLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+            granted = it
         }
-    }
 
-    val launchScanner: () -> Unit = {
-        val activity = context as? Activity
-        if (activity != null) {
-            scanner.getStartScanIntent(activity)
-                .addOnSuccessListener { intentSender ->
-                    scanLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
-                }
-        }
+    LaunchedEffect(Unit) {
+        if (!granted) permLauncher.launch(Manifest.permission.CAMERA)
     }
 
     Box(Modifier.fillMaxSize()) {
         when (val s = state) {
-            ScanUiState.Idle -> Centered {
-                Text("Отсканируйте чек, чтобы добавить расход")
-                Spacer(Modifier.height(16.dp))
-                Button(onClick = launchScanner) { Text("Сканировать чек") }
+            ScanUiState.Idle -> if (granted) {
+                CameraCapture(onCaptured = vm::onImageScanned)
+            } else {
+                Centered {
+                    Text("Для сканирования нужен доступ к камере")
+                    Spacer(Modifier.height(16.dp))
+                    Button(onClick = { permLauncher.launch(Manifest.permission.CAMERA) }) {
+                        Text("Разрешить камеру")
+                    }
+                }
             }
+            ScanUiState.Detecting -> Centered {
+                CircularProgressIndicator()
+                Spacer(Modifier.height(12.dp))
+                Text("Ищем границы чека…")
+            }
+
+            is ScanUiState.Cropping -> CropEditor(
+                source = s.source,
+                initialQuad = s.quad,
+                onConfirm = vm::onCropConfirmed,
+                onRotate = vm::onRotate,
+                onRetake = vm::onCropRetake,
+            )
 
             ScanUiState.Scanning -> Centered {
                 CircularProgressIndicator()
@@ -109,6 +104,7 @@ fun ScanScreen() {
 
             is ScanUiState.Editing -> EditingContent(
                 draft = s.draft,
+                bitmap = s.bitmap,
                 onDraftChanged = vm::onDraftChanged,
                 onSave = vm::onSave,
             )
@@ -149,6 +145,7 @@ private fun Centered(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun EditingContent(
     draft: ReceiptDraftModel,
+    bitmap: Bitmap,
     onDraftChanged: (ReceiptDraftModel) -> Unit,
     onSave: () -> Unit,
 ) {
@@ -158,7 +155,7 @@ private fun EditingContent(
     var showRaw by remember { mutableStateOf(false) }
 
     val selectedCategory = draft.category
-
+    val imageBitmap = remember(bitmap) { bitmap.asImageBitmap() }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -170,7 +167,9 @@ private fun EditingContent(
 
         Text("Дата: ${draft.date ?: "не распознана"}")
         Spacer(Modifier.height(8.dp))
-
+        Box {
+            Image(bitmap = imageBitmap, modifier = Modifier.fillMaxWidth(), contentDescription = null)
+        }
         OutlinedTextField(
             value = storeText,
             onValueChange = {

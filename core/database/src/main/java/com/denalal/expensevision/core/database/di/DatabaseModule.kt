@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room3.Room
 import com.denalal.expensevision.core.database.AppDatabase
 import com.denalal.expensevision.core.database.dao.ReceiptDao
+import com.denalal.expensevision.core.database.dao.ReceiptItemDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -20,4 +21,6 @@ object DatabaseModule {
 
     @Provides
     fun provideReceiptDao(db: AppDatabase): ReceiptDao = db.receiptDao()
+    @Provides
+    fun provideReceiptItemDao(db: AppDatabase): ReceiptItemDao = db.receiptItemDao()
 }

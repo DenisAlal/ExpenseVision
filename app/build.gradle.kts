@@ -47,7 +47,9 @@ android {
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
@@ -62,6 +64,10 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
+    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.compose.material.icons.core)
 
     implementation(project(":core:model"))
     implementation(project(":core:database"))
@@ -69,4 +75,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":feature:scan"))
     implementation(project(":feature:receipts"))
+    implementation(project(":core:settings"))
+    implementation(project(":feature:home"))
+    implementation(project(":feature:settings"))
 }

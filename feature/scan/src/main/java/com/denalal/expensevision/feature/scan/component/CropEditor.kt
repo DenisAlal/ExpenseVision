@@ -29,10 +29,12 @@ import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.denalal.expensevision.core.ocr.crop.CropQuad
+import com.denalal.expensevision.feature.scan.R
 import kotlin.math.min
 
 private val ACCENT = Color(0xFF4CAF50)
@@ -125,10 +127,14 @@ fun CropEditor(
                 .padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OutlinedButton(onClick = onRotate, modifier = Modifier.weight(1f)) { Text("Повернуть") }
-            OutlinedButton(onClick = onRetake, modifier = Modifier.weight(1f)) { Text("Заново") }
+            OutlinedButton(onClick = onRotate, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.scan_crop_rotate))
+            }
+            OutlinedButton(onClick = onRetake, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.scan_crop_retake))
+            }
             Button(onClick = { onConfirm(quad.toCropQuad()) }, modifier = Modifier.weight(1f)) {
-                Text("Готово")
+                Text(stringResource(R.string.scan_crop_done))
             }
         }
     }

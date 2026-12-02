@@ -1,6 +1,7 @@
 package com.denalal.expensevision.feature.scan
 
 import android.graphics.Bitmap
+import androidx.annotation.StringRes
 import com.denalal.expensevision.core.model.ReceiptDraftModel
 import com.denalal.expensevision.core.ocr.crop.CropQuad
 
@@ -12,5 +13,5 @@ sealed class ScanUiState {
     data class Editing(val draft: ReceiptDraftModel, val bitmap: Bitmap) : ScanUiState()
     data object Saving : ScanUiState()
     data object Saved : ScanUiState()
-    data class Error(val message: String) : ScanUiState()
+    data class Error(@StringRes val messageRes: Int) : ScanUiState()
 }

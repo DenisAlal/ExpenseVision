@@ -1,0 +1,18 @@
+<resources>
+    <string name="category_grocery">Groceries</string>
+    <string name="category_pharmacy">Pharmacy</string>
+    <string name="category_clothing">Clothing &amp; shoes</string>
+    <string name="category_beauty">Beauty &amp; cosmetics</string>
+    <string name="category_electronics">Electronics</string>
+    <string name="category_home">Home &amp; repair</string>
+    <string name="category_books">Books &amp; stationery</string>
+    <string name="category_entertainment">Entertainment &amp; gifts</string>
+    <string name="category_sports">Sports &amp; travel</string>
+    <string name="category_pets">Pet supplies</string>
+    <string name="category_jewelry">Jewelry &amp; watches</string>
+    <string name="category_flowers">Flowers</string>
+    <string name="category_automotive">Automotive</string>
+    <string name="category_baby">Baby goods</string>
+    <string name="category_alcohol">Alcohol</string>
+    <string name="category_other">Other</string>
+</resources>

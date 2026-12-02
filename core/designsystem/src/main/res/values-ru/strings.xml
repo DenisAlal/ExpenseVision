@@ -1,0 +1,18 @@
+<resources>
+    <string name="category_grocery">Продукты</string>
+    <string name="category_pharmacy">Аптека</string>
+    <string name="category_clothing">Одежда и обувь</string>
+    <string name="category_beauty">Красота и косметика</string>
+    <string name="category_electronics">Электроника</string>
+    <string name="category_home">Дом и ремонт</string>
+    <string name="category_books">Книги и канцелярия</string>
+    <string name="category_entertainment">Развлечения и подарки</string>
+    <string name="category_sports">Спорт и туризм</string>
+    <string name="category_pets">Зоотовары</string>
+    <string name="category_jewelry">Украшения и часы</string>
+    <string name="category_flowers">Цветы</string>
+    <string name="category_automotive">Автотовары</string>
+    <string name="category_baby">Детские товары</string>
+    <string name="category_alcohol">Алкоголь</string>
+    <string name="category_other">Прочее</string>
+</resources>

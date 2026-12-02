@@ -54,7 +54,8 @@ class ScanViewModel @Inject constructor(
                 }
                 _state.value = ScanUiState.Cropping(prepared.first, prepared.second)
             } catch (e: Exception) {
-                _state.value = ScanUiState.Error(e.message ?: "Не удалось обработать снимок")
+                Log.e("ScanViewModel", "prepare failed", e)
+                _state.value = ScanUiState.Error(R.string.scan_error_processing)
             }
         }
     }
@@ -85,7 +86,8 @@ class ScanViewModel @Inject constructor(
                 }
                 _state.value = ScanUiState.Editing(draft, display)
             } catch (e: Exception) {
-                _state.value = ScanUiState.Error(e.message ?: "Ошибка распознавания")
+                Log.e("ScanViewModel", "recognition failed", e)
+                _state.value = ScanUiState.Error(R.string.scan_error_recognition)
             }
         }
     }
@@ -100,7 +102,7 @@ class ScanViewModel @Inject constructor(
         val date = draft.date
         val sum = draft.sum
         if (date == null || sum == null) {
-            _state.value = ScanUiState.Error("Укажите дату и сумму")
+            _state.value = ScanUiState.Error(R.string.scan_error_missing_fields)
             return
         }
         viewModelScope.launch {
@@ -119,7 +121,8 @@ class ScanViewModel @Inject constructor(
                 }
                 _state.value = ScanUiState.Saved
             } catch (e: Exception) {
-                _state.value = ScanUiState.Error(e.message ?: "Ошибка сохранения")
+                Log.e("ScanViewModel", "save failed", e)
+                _state.value = ScanUiState.Error(R.string.scan_error_saving)
             }
         }
     }

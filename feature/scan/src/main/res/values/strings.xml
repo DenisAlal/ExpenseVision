@@ -1,0 +1,30 @@
+<resources>
+    <string name="scan_permission_needed">Camera access is required to scan a receipt</string>
+    <string name="scan_permission_grant">Allow camera</string>
+    <string name="scan_detecting">Finding receipt edges…</string>
+    <string name="scan_recognizing">Recognizing text…</string>
+    <string name="scan_saving">Saving…</string>
+    <string name="scan_saved">Receipt saved</string>
+    <string name="scan_again">Scan another</string>
+    <string name="scan_retry">Retry</string>
+
+    <string name="scan_confirm_title">Confirm details</string>
+    <string name="scan_date">Date: %1$s</string>
+    <string name="scan_date_unknown">not recognized</string>
+    <string name="scan_store">Store</string>
+    <string name="scan_sum">Amount, ₽</string>
+    <string name="scan_category">Category: %1$s</string>
+    <string name="scan_show_raw">Show recognized text</string>
+    <string name="scan_hide_raw">Hide recognized text</string>
+    <string name="scan_save">Save</string>
+
+    <string name="scan_take_photo">Take a photo</string>
+    <string name="scan_crop_rotate">Rotate</string>
+    <string name="scan_crop_retake">Retake</string>
+    <string name="scan_crop_done">Done</string>
+
+    <string name="scan_error_processing">Couldn\'t process the photo</string>
+    <string name="scan_error_recognition">Recognition failed</string>
+    <string name="scan_error_saving">Saving failed</string>
+    <string name="scan_error_missing_fields">Please specify the date and amount</string>
+</resources>

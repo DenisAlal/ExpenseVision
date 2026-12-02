@@ -1,0 +1,30 @@
+<resources>
+    <string name="scan_permission_needed">Для сканирования нужен доступ к камере</string>
+    <string name="scan_permission_grant">Разрешить камеру</string>
+    <string name="scan_detecting">Ищем границы чека…</string>
+    <string name="scan_recognizing">Распознаём текст…</string>
+    <string name="scan_saving">Сохраняем…</string>
+    <string name="scan_saved">Чек сохранён</string>
+    <string name="scan_again">Сканировать ещё</string>
+    <string name="scan_retry">Повторить</string>
+
+    <string name="scan_confirm_title">Подтвердите данные</string>
+    <string name="scan_date">Дата: %1$s</string>
+    <string name="scan_date_unknown">не распознана</string>
+    <string name="scan_store">Магазин</string>
+    <string name="scan_sum">Сумма, ₽</string>
+    <string name="scan_category">Категория: %1$s</string>
+    <string name="scan_show_raw">Показать распознанный текст</string>
+    <string name="scan_hide_raw">Скрыть распознанный текст</string>
+    <string name="scan_save">Сохранить</string>
+
+    <string name="scan_take_photo">Снять чек</string>
+    <string name="scan_crop_rotate">Повернуть</string>
+    <string name="scan_crop_retake">Заново</string>
+    <string name="scan_crop_done">Готово</string>
+
+    <string name="scan_error_processing">Не удалось обработать снимок</string>
+    <string name="scan_error_recognition">Ошибка распознавания</string>
+    <string name="scan_error_saving">Ошибка сохранения</string>
+    <string name="scan_error_missing_fields">Укажите дату и сумму</string>
+</resources>

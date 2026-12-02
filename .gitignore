@@ -16,3 +16,6 @@ local.properties
 /core/ocr/build/
 /feature/receipts/build/
 /feature/scan/build/
+/feature/home/build/
+/feature/settings/build/
+/ui

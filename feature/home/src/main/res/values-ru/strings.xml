@@ -1,0 +1,4 @@
+<resources>
+    <string name="home_title">Главная</string>
+    <string name="home_empty">Чеков пока нет — нажмите «Скан»</string>
+</resources>

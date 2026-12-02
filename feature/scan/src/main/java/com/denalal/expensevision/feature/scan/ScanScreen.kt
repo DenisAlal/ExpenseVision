@@ -37,9 +37,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.denalal.expensevision.core.designsystem.category.labelRes
 import com.denalal.expensevision.core.model.CategoryType
 import com.denalal.expensevision.core.model.ReceiptDraftModel
 import com.denalal.expensevision.feature.scan.component.CameraCapture
@@ -75,17 +77,17 @@ fun ScanScreen() {
                 CameraCapture(onCaptured = vm::onImageScanned)
             } else {
                 Centered {
-                    Text("Для сканирования нужен доступ к камере")
+                    Text(stringResource(R.string.scan_permission_needed))
                     Spacer(Modifier.height(16.dp))
                     Button(onClick = { permLauncher.launch(Manifest.permission.CAMERA) }) {
-                        Text("Разрешить камеру")
+                        Text(stringResource(R.string.scan_permission_grant))
                     }
                 }
             }
             ScanUiState.Detecting -> Centered {
                 CircularProgressIndicator()
                 Spacer(Modifier.height(12.dp))
-                Text("Ищем границы чека…")
+                Text(stringResource(R.string.scan_detecting))
             }
 
             is ScanUiState.Cropping -> CropEditor(
@@ -99,7 +101,7 @@ fun ScanScreen() {
             ScanUiState.Scanning -> Centered {
                 CircularProgressIndicator()
                 Spacer(Modifier.height(12.dp))
-                Text("Распознаём текст…")
+                Text(stringResource(R.string.scan_recognizing))
             }
 
             is ScanUiState.Editing -> EditingContent(
@@ -112,19 +114,19 @@ fun ScanScreen() {
             ScanUiState.Saving -> Centered {
                 CircularProgressIndicator()
                 Spacer(Modifier.height(12.dp))
-                Text("Сохраняем…")
+                Text(stringResource(R.string.scan_saving))
             }
 
             ScanUiState.Saved -> Centered {
-                Text("Чек сохранён")
+                Text(stringResource(R.string.scan_saved))
                 Spacer(Modifier.height(16.dp))
-                Button(onClick = { vm.onReset() }) { Text("Сканировать ещё") }
+                Button(onClick = { vm.onReset() }) { Text(stringResource(R.string.scan_again)) }
             }
 
             is ScanUiState.Error -> Centered {
-                Text("Ошибка: ${s.message}", color = MaterialTheme.colorScheme.error)
+                Text(stringResource(s.messageRes), color = MaterialTheme.colorScheme.error)
                 Spacer(Modifier.height(16.dp))
-                Button(onClick = { vm.onReset() }) { Text("Повторить") }
+                Button(onClick = { vm.onReset() }) { Text(stringResource(R.string.scan_retry)) }
             }
         }
     }
@@ -162,10 +164,15 @@ private fun EditingContent(
             .padding(16.dp)
             .verticalScroll(rememberScrollState()),
     ) {
-        Text("Подтвердите данные", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.scan_confirm_title), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(12.dp))
 
-        Text("Дата: ${draft.date ?: "не распознана"}")
+        Text(
+            stringResource(
+                R.string.scan_date,
+                draft.date?.toString() ?: stringResource(R.string.scan_date_unknown),
+            )
+        )
         Spacer(Modifier.height(8.dp))
         Box {
             Image(bitmap = imageBitmap, modifier = Modifier.fillMaxWidth(), contentDescription = null)
@@ -176,7 +183,7 @@ private fun EditingContent(
                 storeText = it
                 onDraftChanged(draft.copy(storeName = it.ifBlank { null }))
             },
-            label = { Text("Магазин") },
+            label = { Text(stringResource(R.string.scan_store)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -188,7 +195,7 @@ private fun EditingContent(
                 sumText = it
                 onDraftChanged(draft.copy(sum = parseRub(it)))
             },
-            label = { Text("Сумма, ₽") },
+            label = { Text(stringResource(R.string.scan_sum)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -199,7 +206,7 @@ private fun EditingContent(
                 onClick = { categoryExpanded = true },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Категория: ${selectedCategory.labelRu()}")
+                Text(stringResource(R.string.scan_category, stringResource(selectedCategory.labelRes())))
             }
             DropdownMenu(
                 expanded = categoryExpanded,
@@ -207,7 +214,7 @@ private fun EditingContent(
             ) {
                 CategoryType.entries.forEach { category ->
                     DropdownMenuItem(
-                        text = { Text(category.labelRu()) },
+                        text = { Text(stringResource(category.labelRes())) },
                         onClick = {
                             onDraftChanged(draft.copy(category = category))
                             categoryExpanded = false
@@ -219,7 +226,7 @@ private fun EditingContent(
         Spacer(Modifier.height(12.dp))
 
         TextButton(onClick = { showRaw = !showRaw }) {
-            Text(if (showRaw) "Скрыть распознанный текст" else "Показать распознанный текст")
+            Text(stringResource(if (showRaw) R.string.scan_hide_raw else R.string.scan_show_raw))
         }
         if (showRaw) {
             Text(draft.rawText, style = MaterialTheme.typography.bodySmall)
@@ -227,28 +234,9 @@ private fun EditingContent(
 
         Spacer(Modifier.height(16.dp))
         Button(onClick = onSave, modifier = Modifier.fillMaxWidth()) {
-            Text("Сохранить")
+            Text(stringResource(R.string.scan_save))
         }
     }
-}
-
-private fun CategoryType.labelRu(): String = when (this) {
-    CategoryType.GROCERY -> "Продукты"
-    CategoryType.PHARMACY -> "Аптека"
-    CategoryType.CLOTHING -> "Одежда и обувь"
-    CategoryType.BEAUTY -> "Красота и косметика"
-    CategoryType.ELECTRONICS -> "Электроника"
-    CategoryType.HOME -> "Дом и ремонт"
-    CategoryType.BOOKS -> "Книги и канцелярия"
-    CategoryType.ENTERTAINMENT -> "Развлечения и подарки"
-    CategoryType.SPORTS -> "Спорт и туризм"
-    CategoryType.PETS -> "Зоотовары"
-    CategoryType.JEWELRY -> "Украшения и часы"
-    CategoryType.FLOWERS -> "Цветы"
-    CategoryType.AUTOMOTIVE -> "Автотовары"
-    CategoryType.BABY -> "Детские товары"
-    CategoryType.ALCOHOL -> "Алкоголь"
-    CategoryType.OTHER -> "Прочее"
 }
 
 private fun formatRub(minor: Long?): String {

@@ -4,4 +4,6 @@
     <string name="settings_theme_system">Системная</string>
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_seed_data">Добавить данные в базу</string>
+    <string name="settings_clear_data">Очистить базу</string>
 </resources>

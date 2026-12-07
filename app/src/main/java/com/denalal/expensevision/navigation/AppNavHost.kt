@@ -10,8 +10,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +37,7 @@ fun AppNavHost() {
     val showBar = currentRoute != Route.Scan.route
 
     Scaffold(
+        contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = {
             AnimatedVisibility(
                 visible = showBar,
@@ -57,19 +60,20 @@ fun AppNavHost() {
         },
     ) { inner ->
         NavHost(
+
             navController = navController,
             startDestination = Route.Home.route,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().padding(inner),
             enterTransition = { EnterTransition.None },
             exitTransition = { ExitTransition.None },
             popEnterTransition = { EnterTransition.None },
             popExitTransition = { ExitTransition.None },
             ) {
             composable(Route.Home.route) {
-                HomeScreen(Modifier.padding(inner))
+                HomeScreen()
             }
             composable(Route.Settings.route) {
-                SettingsScreen(Modifier.padding(inner))
+                SettingsScreen()
             }
             composable(Route.Scan.route) {
                 ScanScreen()

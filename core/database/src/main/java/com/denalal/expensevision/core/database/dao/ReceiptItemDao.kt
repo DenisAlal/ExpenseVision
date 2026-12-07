@@ -9,7 +9,10 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface ReceiptItemDao {
     @Insert
-    suspend fun insert(receipt: ReceiptItemDBModel): Long
+    suspend fun insert(item: ReceiptItemDBModel): Long
+
+    @Insert
+    suspend fun insertAll(items: List<ReceiptItemDBModel>): List<Long>
 
     @Query("SELECT * FROM receipt_items WHERE id = :itemId")
     fun getById(itemId: Long): Flow<ReceiptItemDBModel?>

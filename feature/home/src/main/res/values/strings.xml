@@ -1,4 +1,8 @@
 <resources>
     <string name="home_title">Home</string>
     <string name="home_empty">No receipts yet — tap Scan</string>
+    <string name="home_month_total">This month: %1$s</string>
+    <string name="home_receipt_line">%1$s • %2$s • %3$s</string>
+    <string name="home_amount_rub">%1$s ₽</string>
+    <string name="home_error_generic">Couldn\'t load receipts</string>
 </resources>

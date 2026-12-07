@@ -4,7 +4,9 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,15 +20,18 @@ import com.denalal.expensevision.core.model.ThemeMode
 import com.denalal.expensevision.feature.settings.component.SegmentedPill
 
 @Composable
-fun SettingsScreen(modifier: Modifier, vm: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(vm: SettingsViewModel = hiltViewModel()) {
     val mode by vm.themeMode.collectAsStateWithLifecycle()
 
     Column(
-        modifier
+        Modifier
             .fillMaxSize()
             .padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineMedium)
+        Text(
+            stringResource(R.string.settings_title),
+            style = MaterialTheme.typography.headlineMedium
+        )
 
         Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.titleMedium)
         SegmentedPill(
@@ -34,6 +39,13 @@ fun SettingsScreen(modifier: Modifier, vm: SettingsViewModel = hiltViewModel()) 
             selected = mode,
             onSelect = vm::setTheme,
             label = { stringResource(it.labelRes()) })
+
+        Button(modifier = Modifier.fillMaxWidth(), onClick = vm::seedData) {
+            Text(stringResource(R.string.settings_seed_data))
+        }
+        Button(modifier = Modifier.fillMaxWidth(), onClick = vm::removeData) {
+            Text(stringResource(R.string.settings_clear_data))
+        }
     }
 }
 

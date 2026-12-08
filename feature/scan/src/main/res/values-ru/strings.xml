@@ -22,6 +22,8 @@
     <string name="scan_crop_rotate">Повернуть</string>
     <string name="scan_crop_retake">Заново</string>
     <string name="scan_crop_done">Готово</string>
+    <string name="scan_camera_rotate">Сменить камеру</string>
+    <string name="scan_flashlight_mode">Режим вспышки</string>
 
     <string name="scan_error_processing">Не удалось обработать снимок</string>
     <string name="scan_error_recognition">Ошибка распознавания</string>

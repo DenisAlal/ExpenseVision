@@ -10,20 +10,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.math.BigDecimal
-import java.text.NumberFormat
+import com.denalal.expensevision.feature.home.component.ExpenseAnalysisCard
+import com.denalal.expensevision.feature.home.component.formatMoney
 
 @Composable
 fun HomeScreen(vm: HomeViewModel = hiltViewModel()) {
@@ -46,10 +43,12 @@ fun HomeScreen(vm: HomeViewModel = hiltViewModel()) {
                     .fillMaxSize()
                     .padding(16.dp),
             ) {
-                Text(
-                    text = stringResource(R.string.home_month_total, formatMoney(s.monthTotal)),
-                    style = MaterialTheme.typography.titleLarge,
+                ExpenseAnalysisCard(
+                    sum = formatMoney(s.monthTotal),
+                    stats = "12% к октябрю",
+                    isIncreased = true
                 )
+
                 Spacer(Modifier.height(12.dp))
                 LazyColumn(
                     modifier = Modifier.weight(1f),
@@ -66,18 +65,5 @@ fun HomeScreen(vm: HomeViewModel = hiltViewModel()) {
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun formatMoney(minor: Long): String {
-    val locale = LocalConfiguration.current.locales[0]
-    return remember(minor, locale) {
-        NumberFormat.getNumberInstance(locale)
-            .apply {
-                minimumFractionDigits = 2
-                maximumFractionDigits = 2
-            }
-            .format(BigDecimal.valueOf(minor, 2))
     }
 }

@@ -22,6 +22,8 @@
     <string name="scan_crop_rotate">Rotate</string>
     <string name="scan_crop_retake">Retake</string>
     <string name="scan_crop_done">Done</string>
+    <string name="scan_camera_rotate">Switch camera</string>
+    <string name="scan_flashlight_mode">Flash mode</string>
 
     <string name="scan_error_processing">Couldn\'t process the photo</string>
     <string name="scan_error_recognition">Recognition failed</string>

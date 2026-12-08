@@ -1,9 +1,15 @@
 <resources>
     <string name="settings_title">Settings</string>
-    <string name="settings_theme">Theme</string>
+    <string name="settings_theme">Appearance</string>
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
+    <string name="settings_data_title">Database</string>
     <string name="settings_seed_data">Seed Data in DB</string>
     <string name="settings_clear_data">Clear Data from DB</string>
+    <string name="settings_scanner_title">Scanner</string>
+    <string name="settings_scanner_crop">Auto-crop</string>
+    <string name="settings_scanner_enhancement">Enhancement</string>
+    <string name="settings_scanner_enhancement_gray">Gray</string>
+    <string name="settings_scanner_enhancement_bw">B/W</string>
 </resources>

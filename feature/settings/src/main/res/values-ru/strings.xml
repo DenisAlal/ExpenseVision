@@ -1,9 +1,15 @@
 <resources>
     <string name="settings_title">Настройки</string>
-    <string name="settings_theme">Тема</string>
+    <string name="settings_theme">Внешний вид</string>
     <string name="settings_theme_system">Системная</string>
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_data_title">База данных</string>
     <string name="settings_seed_data">Добавить данные в базу</string>
     <string name="settings_clear_data">Очистить базу</string>
+    <string name="settings_scanner_title">Сканирование</string>
+    <string name="settings_scanner_crop">Авто-обрезка</string>
+    <string name="settings_scanner_enhancement">Улучшение</string>
+    <string name="settings_scanner_enhancement_gray">Серый</string>
+    <string name="settings_scanner_enhancement_bw">Ч/Б</string>
 </resources>

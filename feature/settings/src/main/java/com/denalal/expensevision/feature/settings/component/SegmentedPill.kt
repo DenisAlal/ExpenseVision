@@ -17,10 +17,38 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+
+enum class SegmentedPillSize(
+    val height: Dp,
+    val minWidth: Dp,
+    val innerPadding: Dp,
+    val textStyle: @Composable () -> TextStyle,
+) {
+    SM(
+        height = 36.dp,
+        minWidth = 120.dp,
+        innerPadding = 3.dp,
+        textStyle = { MaterialTheme.typography.labelMedium }
+    ),
+    MD(
+        height = 44.dp,
+        minWidth = 150.dp,
+        innerPadding = 4.dp,
+        textStyle = { MaterialTheme.typography.labelLarge }
+    ),
+    LG(
+        height = 52.dp,
+        minWidth = 180.dp,
+        innerPadding = 4.dp,
+        textStyle = { MaterialTheme.typography.titleSmall }
+    )
+}
 
 @Composable
 fun <T> SegmentedPill(
@@ -29,17 +57,19 @@ fun <T> SegmentedPill(
     onSelect: (T) -> Unit,
     label: @Composable (T) -> String,
     modifier: Modifier = Modifier,
+    size: SegmentedPillSize = SegmentedPillSize.MD,
 ) {
     val selectedIndex = options.indexOf(selected).coerceAtLeast(0)
     val haptics = LocalHapticFeedback.current
-    val shape = RoundedCornerShape(26.dp)
+    val outerShape = RoundedCornerShape(size.height / 2)
+    val innerShape = RoundedCornerShape((size.height - size.innerPadding * 2) / 2)
 
     BoxWithConstraints(
         modifier = modifier
-            .fillMaxWidth()
-            .height(52.dp)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .widthIn(min = size.minWidth)
+            .height(size.height)
+            .clip(outerShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         val segmentWidthPx = constraints.maxWidth.toFloat() / options.size
 
@@ -52,23 +82,21 @@ fun <T> SegmentedPill(
             label = "pillOffset",
         )
 
-        // сама пилюля
         Box(
             modifier = Modifier
                 .fillMaxWidth(1f / options.size)
                 .fillMaxHeight()
                 .offset { IntOffset(offsetX.value.roundToInt(), 0) }
-                .padding(4.dp)
-                .clip(RoundedCornerShape(22.dp))
-                .background(MaterialTheme.colorScheme.surface),
+                .padding(size.innerPadding)
+                .clip(innerShape)
+                .background(MaterialTheme.colorScheme.surfaceTint),
         )
 
-        // подписи
         Row(Modifier.fillMaxSize()) {
             options.forEachIndexed { index, option ->
                 val isSelected = index == selectedIndex
                 val textColor by animateColorAsState(
-                    targetValue = if (isSelected) MaterialTheme.colorScheme.onSurface
+                    targetValue = if (isSelected) MaterialTheme.colorScheme.onSecondary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
                     label = "pillText",
                 )
@@ -91,7 +119,7 @@ fun <T> SegmentedPill(
                     Text(
                         text = label(option),
                         color = textColor,
-                        style = MaterialTheme.typography.labelLarge,
+                        style = size.textStyle(),
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                         maxLines = 1,
                     )

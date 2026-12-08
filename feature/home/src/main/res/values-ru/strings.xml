@@ -2,7 +2,10 @@
     <string name="home_title">Главная</string>
     <string name="home_empty">Чеков пока нет — нажмите «Скан»</string>
     <string name="home_month_total">За месяц: %1$s</string>
+    <string name="spent_during_the_month">Потрачено за месяц</string>
     <string name="home_receipt_line">%1$s • %2$s • %3$s</string>
     <string name="home_amount_rub">%1$s ₽</string>
     <string name="home_error_generic">Не удалось загрузить чеки</string>
+    <string name="expenditures_increased">Траты выросли</string>
+    <string name="expenses_decreased">Траты уменшились</string>
 </resources>

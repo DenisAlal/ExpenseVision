@@ -27,12 +27,12 @@ import com.denalal.expensevision.feature.settings.component.SegmentedPillSize
 import com.denalal.expensevision.feature.settings.component.SettingsCard
 
 @Composable
-fun SettingsScreen(vm: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(modifier: Modifier = Modifier, vm: SettingsViewModel = hiltViewModel()) {
     val mode by vm.themeMode.collectAsStateWithLifecycle()
     val enhancement by vm.enhancement.collectAsStateWithLifecycle()
     val autoCrop by vm.autoCrop.collectAsStateWithLifecycle()
     Column(
-        Modifier
+        modifier
             .fillMaxSize()
             .padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {

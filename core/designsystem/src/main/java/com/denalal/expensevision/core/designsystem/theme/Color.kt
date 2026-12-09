@@ -98,3 +98,14 @@ val DarkSurfaceContainerLow       = Color(0xFF14171D)
 val DarkSurfaceContainer          = Color(0xFF191D24)
 val DarkSurfaceContainerHigh      = Color(0xFF20242C)
 val DarkSurfaceContainerHighest   = Color(0xFF272C34)
+
+val AnalyticsCardGradient = listOf(
+    Color(0xFF0F2E26),
+    Color(0xFF123B30),
+    Color(0xFF0E5A44),
+)
+val AnalyticsCardContent  = Color(0xFFEAFBF4)
+val AnalyticsCardCaption  = Color(0xFF9CE6CB)
+val AnalyticsCardPositive = Color(0xFF34D399)
+val AnalyticsCardWarning  = Color(0xFFFBBF24)
+val AnalyticsCardSpark    = Color(0xFF34D399)

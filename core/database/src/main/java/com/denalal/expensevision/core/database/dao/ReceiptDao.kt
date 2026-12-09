@@ -4,8 +4,9 @@ import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.Query
 import com.denalal.expensevision.core.database.entity.ReceiptDBModel
+import com.denalal.expensevision.core.model.AmountRow
+import com.denalal.expensevision.core.model.DailyTotalRow
 import kotlinx.coroutines.flow.Flow
-
 @Dao
 interface ReceiptDao {
     @Insert
@@ -19,4 +20,28 @@ interface ReceiptDao {
 
     @Query("DELETE FROM receipts")
     fun deleteAll(): Int
+
+    @Query("""
+        SELECT COALESCE(SUM(sum), 0) AS total
+        FROM receipts
+        WHERE date BETWEEN :from AND :to
+        AND (:category IS NULL OR category = :category)
+    """)
+    fun observeTotal(from: Long, to: Long, category: String?): Flow<AmountRow>
+
+    @Query("""
+        SELECT date, SUM(sum) AS total FROM receipts
+        WHERE date BETWEEN :from AND :to
+        AND (:category IS NULL OR category = :category)
+        GROUP BY date ORDER BY date
+    """)
+    fun observeDailyTotals(from: Long, to: Long, category: String?): Flow<List<DailyTotalRow>>
+
+    @Query("""
+        SELECT * FROM receipts 
+        WHERE (:category IS NULL OR category = :category) 
+        ORDER BY date DESC, id DESC 
+        LIMIT :limit
+    """)
+    fun observeRecent(limit: Int, category: String?): Flow<List<ReceiptDBModel>>
 }

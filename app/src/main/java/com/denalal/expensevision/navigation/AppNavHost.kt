@@ -59,21 +59,26 @@ fun AppNavHost() {
             }
         },
     ) { inner ->
+        val top = inner.calculateTopPadding()
+        val bottom = inner.calculateBottomPadding()
         NavHost(
-
             navController = navController,
             startDestination = Route.Home.route,
-            modifier = Modifier.fillMaxSize().padding(inner),
+            modifier = Modifier
+                .fillMaxSize(),
             enterTransition = { EnterTransition.None },
             exitTransition = { ExitTransition.None },
             popEnterTransition = { EnterTransition.None },
             popExitTransition = { ExitTransition.None },
-            ) {
+        ) {
             composable(Route.Home.route) {
-                HomeScreen()
+                HomeScreen(
+                    topPadding = top,
+                    bottomBarPadding = bottom,
+                )
             }
             composable(Route.Settings.route) {
-                SettingsScreen()
+                SettingsScreen(Modifier.padding(inner))
             }
             composable(Route.Scan.route) {
                 ScanScreen()

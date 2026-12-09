@@ -3,9 +3,17 @@
     <string name="home_empty">Чеков пока нет — нажмите «Скан»</string>
     <string name="home_month_total">За месяц: %1$s</string>
     <string name="spent_during_the_month">Потрачено за месяц</string>
+    <string name="home_recent_receipts">Последние чеки</string>
     <string name="home_receipt_line">%1$s • %2$s • %3$s</string>
+    <string name="home_receipt_item_line">%1$s • %2$s</string>
     <string name="home_amount_rub">%1$s ₽</string>
     <string name="home_error_generic">Не удалось загрузить чеки</string>
     <string name="expenditures_increased">Траты выросли</string>
     <string name="expenses_decreased">Траты уменшились</string>
+    <string name="home_delta_up">+%1$d%% к %2$s</string>
+    <string name="home_delta_down">−%1$d%% к %2$s</string>
+    <string name="home_delta_none">Нет данных за прошлый месяц</string>
+    <string name="home_delta">%1$d%% к %2$s</string>
+    <string name="home_filter_all">Все</string>
+    <string name="home_empty_category">В этой категории чеков нет</string>
 </resources>

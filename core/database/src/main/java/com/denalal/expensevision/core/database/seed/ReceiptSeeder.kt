@@ -11,14 +11,19 @@ class ReceiptSeeder @Inject constructor(
     private val repository: ReceiptRepository,
     private val receiptDao: ReceiptDao,
 ) : DemoDataSeeder {
-    override  suspend fun seedIfEmpty() = withContext(Dispatchers.IO) {
+
+    override suspend fun seedIfEmpty() = withContext(Dispatchers.IO) {
         if (receiptDao.count() > 0) return@withContext
-        DemoReceipts.all().forEach { demo ->
-            repository.saveReceiptWithItems(demo.receipt, demo.items)
-        }
+        insertDemo()
     }
 
-    override suspend fun clear() = withContext(Dispatchers.IO) {
+    override suspend fun clear(): Int = withContext(Dispatchers.IO) {
         receiptDao.deleteAll()
+    }
+
+    private suspend fun insertDemo(): Int {
+        val demo = DemoReceipts.all()
+        demo.forEach { repository.saveReceiptWithItems(it.receipt, it.items) }
+        return demo.size
     }
 }

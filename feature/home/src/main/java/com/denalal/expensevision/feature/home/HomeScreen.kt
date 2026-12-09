@@ -2,28 +2,38 @@ package com.denalal.expensevision.feature.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.denalal.expensevision.feature.home.component.ExpenseAnalysisCard
-import com.denalal.expensevision.feature.home.component.formatMoney
+import com.denalal.expensevision.core.designsystem.text.toMonthYear
+import com.denalal.expensevision.feature.home.component.CategoryFilterRow
+import com.denalal.expensevision.feature.home.component.MonthAnalyticsCard
+import com.denalal.expensevision.feature.home.component.ReceiptCard
+import java.time.YearMonth
 
 @Composable
-fun HomeScreen(vm: HomeViewModel = hiltViewModel()) {
+fun HomeScreen(topPadding: Dp, bottomBarPadding: Dp, vm: HomeViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
 
     when (val s = state) {
@@ -37,33 +47,71 @@ fun HomeScreen(vm: HomeViewModel = hiltViewModel()) {
             Text(s.message ?: "…")
         }
 
-        is HomeUIState.Success -> {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-            ) {
-                ExpenseAnalysisCard(
-                    sum = formatMoney(s.monthTotal),
-                    stats = "12% к октябрю",
-                    isIncreased = true
+        is HomeUIState.Success -> LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = 8.dp,
+                end = 8.dp,
+                top = topPadding,
+                bottom = bottomBarPadding + 8.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item {
+                Text(
+                    monthYearLabel(s.curMonth),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
                 )
-
-                Spacer(Modifier.height(12.dp))
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+            }
+            item {
+                MonthAnalyticsCard(
+                    monthTotal = s.monthTotal,
+                    deltaPercent = s.analyzePercent,
+                    prevMonth = s.prevMonth,
+                    dailyTotals = s.dailyTotals
+                )
+                Spacer(Modifier.height(4.dp))
+            }
+            item {
+                CategoryFilterRow(
+                    selected = s.filters.category,
+                    onSelect = vm::onCategoryChange,
+                )
+            }
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    items(s.receipts, key = { it.id }) { receipt ->
+                    Text(
+                        stringResource(R.string.home_recent_receipts),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    TextButton(onClick = {}) {
                         Text(
-                            text = receipt.storeName + " " + stringResource(
-                                R.string.home_amount_rub,
-                                formatMoney(receipt.sum)
-                            ),
+                            stringResource(R.string.home_filter_all),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Medium
                         )
                     }
                 }
             }
+            items(s.receipts, key = { it.id }) { receipt ->
+                ReceiptCard(receipt)
+            }
         }
+
+
+    }
+}
+
+@Composable
+fun monthYearLabel(month: YearMonth): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return remember(month, locale) {
+        month.toMonthYear(locale)
     }
 }

@@ -54,7 +54,7 @@ fun FloatingBottomBar(
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), shape),
             shape = shape,
             color = MaterialTheme.colorScheme.surface,
-            shadowElevation = 10.dp,
+            shadowElevation = 8.dp,
             tonalElevation = 0.dp,
         ) {
             Row(

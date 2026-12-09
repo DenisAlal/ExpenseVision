@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="month_names_dative">
+        <item>январю</item><item>февралю</item><item>марту</item>
+        <item>апрелю</item><item>маю</item><item>июню</item>
+        <item>июлю</item><item>августу</item><item>сентябрю</item>
+        <item>октябрю</item><item>ноябрю</item><item>декабрю</item>
+    </string-array>
+</resources>

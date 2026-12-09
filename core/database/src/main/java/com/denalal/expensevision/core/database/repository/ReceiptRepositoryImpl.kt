@@ -6,6 +6,7 @@ import com.denalal.expensevision.core.database.dao.ReceiptDao
 import com.denalal.expensevision.core.database.dao.ReceiptItemDao
 import com.denalal.expensevision.core.database.mapper.toDB
 import com.denalal.expensevision.core.database.mapper.toDomain
+import com.denalal.expensevision.core.model.CategoryType
 import com.denalal.expensevision.core.model.ReceiptItemModel
 import com.denalal.expensevision.core.model.ReceiptModel
 import com.denalal.expensevision.core.model.repository.ReceiptRepository
@@ -35,4 +36,14 @@ class ReceiptRepositoryImpl @Inject constructor(
 
     override fun observeAll(): Flow<List<ReceiptModel>> =
         receiptDao.observeAll().map { rows -> rows.map { it.toDomain() } }
+
+    override fun observeTotal(from: Long, to: Long, category: CategoryType?) =
+        receiptDao.observeTotal(from, to, category?.name).map { it.total }
+
+    override fun observeDailyTotals(from: Long, to: Long, category: CategoryType?) =
+        receiptDao.observeDailyTotals(from, to, category?.name)
+            .map { rows -> rows.map { it.total } }
+
+    override fun observeRecent(limit: Int, category: CategoryType?) =
+        receiptDao.observeRecent(limit, category?.name).map { rows -> rows.map { it.toDomain() } }
 }

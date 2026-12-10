@@ -1,13 +1,16 @@
 package com.denalal.expensevision.feature.settings
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.denalal.expensevision.core.database.backup.DBBackupManager
 import com.denalal.expensevision.core.model.EnhancementType
 import com.denalal.expensevision.core.model.ThemeMode
 import com.denalal.expensevision.core.model.repository.DemoDataSeeder
 import com.denalal.expensevision.core.model.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -15,8 +18,21 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settings: SettingsRepository,
-    private val seeder: DemoDataSeeder
+    private val seeder: DemoDataSeeder,
+    private val backup: DBBackupManager,
 ) : ViewModel() {
+    private val _messageRes = MutableStateFlow<Int?>(null)
+    fun export(uri: Uri) = viewModelScope.launch {
+        runCatching { backup.export(uri) }
+            .onSuccess { _messageRes.value = R.string.settings_export_done }
+            .onFailure { _messageRes.value = R.string.settings_export_error }
+    }
+
+    fun import(uri: Uri) = viewModelScope.launch {
+        runCatching { backup.import(uri) }
+            .onSuccess { _messageRes.value = R.string.settings_import_done }
+            .onFailure { _messageRes.value = R.string.settings_import_error }
+    }
     val themeMode = settings.themeMode.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5),
         ThemeMode.SYSTEM

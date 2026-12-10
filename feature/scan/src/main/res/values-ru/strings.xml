@@ -17,6 +17,7 @@
     <string name="scan_show_raw">Показать распознанный текст</string>
     <string name="scan_hide_raw">Скрыть распознанный текст</string>
     <string name="scan_save">Сохранить</string>
+    <string name="scan_back">Назад</string>
 
     <string name="scan_take_photo">Снять чек</string>
     <string name="scan_crop_rotate">Повернуть</string>
@@ -29,4 +30,9 @@
     <string name="scan_error_recognition">Ошибка распознавания</string>
     <string name="scan_error_saving">Ошибка сохранения</string>
     <string name="scan_error_missing_fields">Укажите дату и сумму</string>
+    <string name="scan_rotate">Повернуть изображжение</string>
+    <string name="scan_confirm">Подтвердить</string>
+    <string name="scan_redetect">Определить края</string>
+    <string name="scan_retake">Сделать фото заново</string>
+    <string name="scan_date_label">Дата</string>
 </resources>

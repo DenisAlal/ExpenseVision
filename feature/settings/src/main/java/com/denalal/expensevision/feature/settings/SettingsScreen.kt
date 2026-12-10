@@ -1,5 +1,7 @@
 package com.denalal.expensevision.feature.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,6 +27,7 @@ import com.denalal.expensevision.core.model.ThemeMode
 import com.denalal.expensevision.feature.settings.component.SegmentedPill
 import com.denalal.expensevision.feature.settings.component.SegmentedPillSize
 import com.denalal.expensevision.feature.settings.component.SettingsCard
+import java.time.LocalDate
 
 @Composable
 fun SettingsScreen(modifier: Modifier = Modifier, vm: SettingsViewModel = hiltViewModel()) {
@@ -113,9 +116,30 @@ fun SettingsScreen(modifier: Modifier = Modifier, vm: SettingsViewModel = hiltVi
                     style = MaterialTheme.typography.titleMedium
                 )
             }) {
-            Button(modifier = Modifier.fillMaxWidth(), onClick = vm::seedData) {
-                Text(stringResource(R.string.settings_seed_data))
+            val exportLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.CreateDocument("application/zip")
+            ) { uri -> uri?.let(vm::export) }
+
+            val importLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.OpenDocument()
+            ) { uri -> uri?.let(vm::import) }
+
+            Button(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { exportLauncher.launch("expense_vision_${LocalDate.now()}.zip") },
+            ) {
+                Text(stringResource(R.string.settings_export))
             }
+
+            Button(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { importLauncher.launch(arrayOf("application/zip", "application/octet-stream")) },
+            ) {
+                Text(stringResource(R.string.settings_import))
+            }
+//            Button(modifier = Modifier.fillMaxWidth(), onClick = vm::seedData) {
+//                Text(stringResource(R.string.settings_seed_data))
+//            }
             Button(modifier = Modifier.fillMaxWidth(), onClick = vm::removeData) {
                 Text(stringResource(R.string.settings_clear_data))
             }

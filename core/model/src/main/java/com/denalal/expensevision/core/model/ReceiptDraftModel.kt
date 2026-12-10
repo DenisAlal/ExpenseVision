@@ -7,5 +7,6 @@ data class ReceiptDraftModel (
     val sum: Long?,
     val storeName: String?,
     val category: CategoryType = CategoryType.OTHER,
-    val rawText: String
+    val rawText: String,
+    val items: List<ReceiptItemModel> = emptyList(),
 )

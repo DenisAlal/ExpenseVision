@@ -41,4 +41,5 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:settings"))
+    implementation(project(":core:database"))
 }

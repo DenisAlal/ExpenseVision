@@ -10,7 +10,8 @@ fun ReceiptDBModel.toDomain(): ReceiptModel = ReceiptModel(
     date = LocalDate.ofEpochDay(date),
     sum = sum,
     storeName = storeName,
-    category = parseCategory(category)
+    category = parseCategory(category),
+    imagePath = imagePath
 )
 
 fun ReceiptModel.toDB(): ReceiptDBModel = ReceiptDBModel(
@@ -18,7 +19,8 @@ fun ReceiptModel.toDB(): ReceiptDBModel = ReceiptDBModel(
     date = date.toEpochDay(),
     sum = sum,
     storeName = storeName,
-    category = category.name
+    category = category.name,
+    imagePath = imagePath
 )
 
 private fun parseCategory(raw: String): CategoryType =

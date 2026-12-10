@@ -10,4 +10,5 @@ data class ReceiptDBModel(
     val sum: Long,
     val storeName: String?,
     val category: String,
+    val imagePath: String? = null,
 )

@@ -8,4 +8,6 @@ data class ReceiptModel(
     val sum: Long,
     val storeName: String?,
     val category: CategoryType = CategoryType.OTHER,
+    val items: List<ReceiptItemModel> = emptyList(),
+    val imagePath: String? = null,
 )

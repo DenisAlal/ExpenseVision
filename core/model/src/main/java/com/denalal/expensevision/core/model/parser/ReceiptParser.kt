@@ -2,6 +2,7 @@ package com.denalal.expensevision.core.model.parser
 
 import com.denalal.expensevision.core.model.ReceiptDraftModel
 import com.denalal.expensevision.core.model.categorizer.ReceiptCategorizer
+import com.denalal.expensevision.core.model.text.normalizeForMatching
 import java.time.LocalDate
 
 private val dateDmy4 = Regex("""\b(\d{2})[.\-/](\d{2})[.\-/](\d{4})\b""")
@@ -47,42 +48,61 @@ class ReceiptParser {
         val number = Regex("""\d[\d\s\u00A0]*[.,]\d{2}""")
         val lines = rawText.lines()
 
-        // Все денежные значения на чеке (в копейках)
         val amounts = lines.flatMap { line ->
             number.findAll(line).mapNotNull { toKopecks(it.value) }.toList()
         }.filter { it in 1..10_000_000_00L }
         if (amounts.isEmpty()) return null
         val maxAmount = amounts.max()
 
-        val markerAny = Regex("""(?i)(к\s*оплате|итог|всего)""")
-        val markerWithColon = Regex("""(?i)(к\s*оплате|итог|всего)\s*:""")
-        val skip = listOf("сумма", "ндс", "без скидки", "скидка", "наличн", "сдача", "бонус")
+        val markerAny = Regex("""(?i)(к\s*оплате|ит[о0ас]г|всего)""")
+        val paidMarker = Regex("""(?i)к\s*оплате""")
+        val skip = listOf(
+            "сумма", "сума", "ндс", "скид", "без учета",
+            "наличн", "сдача", "бонус",
+        )
 
-        for ((index, line) in lines.withIndex()) {
-            val l = line.lowercase()
-            if (skip.any { it in l }) continue
-
-            // 1) Явный маркер + число в той же строке — доверяем
-            val sameLine = number.find(line)?.value?.let { toKopecks(it) }
-            if (sameLine != null && markerAny.containsMatchIn(l)) return sameLine
-
-            // 2) Маркер с двоеточием — число может быть на следующей непустой строке.
-            //    Берём, только если оно «правдоподобно» (не НДС/мелочь):
-            //    не меньше ~75% от максимума.
-            if (markerWithColon.containsMatchIn(l)) {
-                val nextLine = lines.drop(index + 1)
-                    .firstOrNull { it.isNotBlank() }
-                    ?.let { number.find(it)?.value }
-                    ?.let { toKopecks(it) }
-                if (nextLine != null && nextLine * 4 >= maxAmount * 3) return nextLine
-            }
+        fun amountAt(index: Int): Long? {
+            val sameLine = number.find(lines[index])?.value?.let { toKopecks(it) }
+            if (sameLine != null) return sameLine
+            return lines.drop(index + 1)
+                .firstOrNull { it.isNotBlank() }
+                ?.let { number.find(it)?.value }
+                ?.let { toKopecks(it) }
         }
 
-        // Fallback: самое большое денежное значение (итог обычно максимальный)
+
+        var paid: Long? = null
+        for ((index, line) in lines.withIndex()) {
+            val l = normalizeForMatching(line)
+            if (!paidMarker.containsMatchIn(l)) continue
+            amountAt(index)?.let { paid = it }
+        }
+        if (paid != null) return paid
+
+
+        for ((index, line) in lines.withIndex()) {
+            val l = normalizeForMatching(line)
+            if (skip.any { it in l }) continue
+            if (!markerAny.containsMatchIn(l)) continue
+            val value = amountAt(index) ?: continue
+            if (value * 4 >= maxAmount * 3) return value
+        }
+
         return maxAmount
     }
 
     private fun extractStore(lines: List<String>): String? {
+        val marker = "место расчетов"
+        val placeLine = lines.firstOrNull { it.contains(marker, ignoreCase = true) }
+        if (placeLine != null) {
+            val index = placeLine.indexOf(marker, ignoreCase = true)
+            val afterMarker = placeLine.substring(index + marker.length).trim()
+            if (afterMarker.startsWith(":")) {
+                val store = afterMarker.removePrefix(":").trim()
+                if (store.isNotBlank()) return store
+            }
+        }
+
         val skip = listOf("кассовый", "чек", "инн", "итог", "сумма", "смена", "кассир", "фд", "фн")
 
         return lines.map { it.trim() }

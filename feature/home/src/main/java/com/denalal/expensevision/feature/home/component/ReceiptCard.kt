@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.denalal.expensevision.core.designsystem.category.labelRes
 import com.denalal.expensevision.core.designsystem.text.toDayMonth
@@ -59,6 +60,8 @@ fun ReceiptCard(receipt: ReceiptModel) {
                     R.string.home_amount_rub,
                     formatMoney(receipt.sum)
                 ),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold
             )
         }
     }

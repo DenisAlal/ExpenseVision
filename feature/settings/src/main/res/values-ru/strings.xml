@@ -12,4 +12,10 @@
     <string name="settings_scanner_enhancement">Улучшение</string>
     <string name="settings_scanner_enhancement_gray">Серый</string>
     <string name="settings_scanner_enhancement_bw">Ч/Б</string>
+    <string name="settings_export_done">Успешный экспорт</string>
+    <string name="settings_export_error">Ошибка экспорта</string>
+    <string name="settings_import_done">Успешный импорт</string>
+    <string name="settings_import_error">Ошибка импорта</string>
+    <string name="settings_import">Импорт базы данных</string>
+    <string name="settings_export">Экспорт базы данных</string>
 </resources>

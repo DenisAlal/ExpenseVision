@@ -8,7 +8,9 @@ import com.denalal.expensevision.core.ocr.crop.CropQuad
 sealed class ScanUiState {
     data object Idle : ScanUiState()
     data object Detecting : ScanUiState()
-    data class Cropping(val source: Bitmap, val quad: CropQuad) : ScanUiState()
+    data class Cropping(val source: Bitmap, val quad: CropQuad, val revision: Int = 0) :
+        ScanUiState()
+
     data object Scanning : ScanUiState()
     data class Editing(val draft: ReceiptDraftModel, val bitmap: Bitmap) : ScanUiState()
     data object Saving : ScanUiState()

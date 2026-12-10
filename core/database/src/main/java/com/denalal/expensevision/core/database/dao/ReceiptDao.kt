@@ -3,7 +3,9 @@ package com.denalal.expensevision.core.database.dao
 import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.Query
+import androidx.room3.Transaction
 import com.denalal.expensevision.core.database.entity.ReceiptDBModel
+import com.denalal.expensevision.core.database.relation.ReceiptWithItems
 import com.denalal.expensevision.core.model.AmountRow
 import com.denalal.expensevision.core.model.DailyTotalRow
 import kotlinx.coroutines.flow.Flow
@@ -20,6 +22,13 @@ interface ReceiptDao {
 
     @Query("DELETE FROM receipts")
     fun deleteAll(): Int
+
+    @Transaction
+    @Query("SELECT * FROM receipts ORDER BY date DESC, id DESC")
+    suspend fun getAllWithItems(): List<ReceiptWithItems>
+
+    @Query("SELECT imagePath FROM receipts WHERE imagePath IS NOT NULL")
+    suspend fun getAllImagePaths(): List<String>
 
     @Query("""
         SELECT COALESCE(SUM(sum), 0) AS total

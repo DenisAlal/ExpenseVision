@@ -10,12 +10,22 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.RotateRight
+import androidx.compose.material.icons.filled.AutoFixHigh
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -43,17 +53,28 @@ private val ACCENT = Color(0xFF4CAF50)
 fun CropEditor(
     source: Bitmap,
     initialQuad: CropQuad,
+    revision: Int = 0,
     onConfirm: (CropQuad) -> Unit,
     onRotate: () -> Unit,
     onRetake: () -> Unit,
+    onRedetectQuad: () -> Unit,
 ) {
     val imageBitmap = remember(source) { source.asImageBitmap() }
+
     var quad by remember(source) {
         mutableStateOf(initialQuad.points().map { Offset(it.x, it.y) })
     }
-    var activeCorner by remember { mutableStateOf(-1) }
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
+    var activeCorner by remember { mutableIntStateOf(-1) }
+
+    LaunchedEffect(initialQuad, revision) {
+        quad = initialQuad.points().map { Offset(it.x, it.y) }
+    }
+
+    BoxWithConstraints(Modifier
+        .fillMaxSize()
+        .statusBarsPadding()
+        .background(Color.Black)) {
         val canvasW = constraints.maxWidth.toFloat()
         val canvasH = constraints.maxHeight.toFloat()
         val fit = fitRect(canvasW, canvasH, source.width, source.height)
@@ -68,10 +89,11 @@ fun CropEditor(
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
-                .pointerInput(source) {
+                .pointerInput(source, initialQuad, revision) {
                     detectDragGestures(
                         onDragStart = { pos ->
-                            activeCorner = nearestCorner(pos, quad.map { toScreen(it) }, 48f * density)
+                            activeCorner =
+                                nearestCorner(pos, quad.map { toScreen(it) }, 48f * density)
                         },
                         onDrag = { change, drag ->
                             change.consume()
@@ -116,7 +138,12 @@ fun CropEditor(
 
             pts.forEach { p ->
                 drawCircle(Color.White, radius = 10.dp.toPx(), center = p)
-                drawCircle(ACCENT, radius = 10.dp.toPx(), center = p, style = Stroke(width = 2.dp.toPx()))
+                drawCircle(
+                    ACCENT,
+                    radius = 10.dp.toPx(),
+                    center = p,
+                    style = Stroke(width = 2.dp.toPx())
+                )
             }
         }
 
@@ -127,15 +154,71 @@ fun CropEditor(
                 .padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OutlinedButton(onClick = onRotate, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.scan_crop_rotate))
-            }
-            OutlinedButton(onClick = onRetake, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.scan_crop_retake))
-            }
-            Button(onClick = { onConfirm(quad.toCropQuad()) }, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.scan_crop_done))
-            }
+            CropBottomBar(
+                onRetake = onRetake,
+                onRedetect = onRedetectQuad,
+                onRotate = onRotate,
+                onConfirm = { onConfirm(quad.toCropQuad()) })
+
+        }
+    }
+}
+
+@Composable
+private fun CropBottomBar(
+    onRetake: () -> Unit,
+    onRedetect: () -> Unit,
+    onRotate: () -> Unit,
+    onConfirm: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 24.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FilledTonalIconButton(
+            onClick = onRetake,
+            modifier = Modifier.size(48.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Default.CameraAlt,
+                contentDescription = stringResource(R.string.scan_retake),
+            )
+        }
+
+        FilledTonalIconButton(
+            onClick = onRedetect,
+            modifier = Modifier.size(48.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Default.AutoFixHigh,
+                contentDescription = stringResource(R.string.scan_redetect),
+            )
+        }
+
+        FilledTonalIconButton(
+            onClick = onRotate,
+            modifier = Modifier.size(48.dp),
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.RotateRight,
+                contentDescription = stringResource(R.string.scan_rotate),
+            )
+        }
+
+        FilledIconButton(
+            onClick = onConfirm,
+            modifier = Modifier.size(56.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Default.Check,
+                contentDescription = stringResource(R.string.scan_confirm),
+                modifier = Modifier.size(28.dp),
+            )
         }
     }
 }
@@ -155,7 +238,9 @@ private fun nearestCorner(pos: Offset, corners: List<Offset>, maxDist: Float): I
     var bestDist = maxDist
     corners.forEachIndexed { i, c ->
         val d = (c - pos).getDistance()
-        if (d < bestDist) { bestDist = d; best = i }
+        if (d < bestDist) {
+            bestDist = d; best = i
+        }
     }
     return best
 }

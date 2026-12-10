@@ -81,7 +81,7 @@ fun AppNavHost() {
                 SettingsScreen(Modifier.padding(inner))
             }
             composable(Route.Scan.route) {
-                ScanScreen()
+                ScanScreen(onNavigateBack = { navController.popBackStack() })
             }
         }
     }

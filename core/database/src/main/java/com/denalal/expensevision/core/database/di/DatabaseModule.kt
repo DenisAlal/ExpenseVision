@@ -15,12 +15,15 @@ import jakarta.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
-    @Provides @Singleton
+    @Provides
+    @Singleton
     fun provideDb(@ApplicationContext ctx: Context): AppDatabase =
-        Room.databaseBuilder(ctx, AppDatabase::class.java, "expense_vision.db").build()
+        Room.databaseBuilder(ctx, AppDatabase::class.java, "expense_vision.db")
+            .addMigrations(MIGRATION_2_3).build()
 
     @Provides
     fun provideReceiptDao(db: AppDatabase): ReceiptDao = db.receiptDao()
+
     @Provides
     fun provideReceiptItemDao(db: AppDatabase): ReceiptItemDao = db.receiptItemDao()
 }

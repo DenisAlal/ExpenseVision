@@ -12,4 +12,10 @@
     <string name="settings_scanner_enhancement">Enhancement</string>
     <string name="settings_scanner_enhancement_gray">Gray</string>
     <string name="settings_scanner_enhancement_bw">B/W</string>
+    <string name="settings_export_done">Export successfully</string>
+    <string name="settings_export_error">Export error</string>
+    <string name="settings_import_done">Import successfully</string>
+    <string name="settings_import_error">Import error</string>
+    <string name="settings_export">Export DB</string>
+    <string name="settings_import">Import DB</string>
 </resources>

@@ -3,4 +3,5 @@
     <string name="nav_settings">Настройки</string>
     <string name="nav_scan">Скан</string>
     <string name="scan_content_description">Сканировать чек</string>
+    <string name="scan_saved">Чек сохранен</string>
 </resources>

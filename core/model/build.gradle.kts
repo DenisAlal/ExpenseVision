@@ -6,7 +6,9 @@ android {
     namespace = "com.denalal.expensevision.core.model"
 
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {

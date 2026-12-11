@@ -15,7 +15,7 @@ class ReceiptSeeder @Inject constructor(
 ) : DemoDataSeeder {
 
     override suspend fun seedIfEmpty() = withContext(Dispatchers.IO) {
-        if (receiptDao.count() > 0) return@withContext
+        if (receiptDao.hasAny()) return@withContext
         insertDemo()
     }
 

@@ -5,8 +5,6 @@
     <string name="home_recent_receipts">Recent receipts</string>
     <string name="spent_during_the_month">Spent during the month</string>
     <string name="home_receipt_line">%1$s • %2$s • %3$s</string>
-    <string name="home_receipt_item_line">%1$s • %2$s</string>
-    <string name="home_amount_rub">%1$s ₽</string>
     <string name="home_error_generic">Couldn\'t load receipts</string>
     <string name="expenditures_increased">Expenditures increased</string>
     <string name="expenses_decreased">Expenses decreased</string>

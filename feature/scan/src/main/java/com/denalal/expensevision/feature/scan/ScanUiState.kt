@@ -13,7 +13,6 @@ sealed class ScanUiState {
 
     data object Scanning : ScanUiState()
     data class Editing(val draft: ReceiptDraftModel, val bitmap: Bitmap) : ScanUiState()
-    data object Saving : ScanUiState()
     data object Saved : ScanUiState()
     data class Error(@StringRes val messageRes: Int) : ScanUiState()
 }

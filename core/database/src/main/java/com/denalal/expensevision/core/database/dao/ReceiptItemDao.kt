@@ -14,6 +14,12 @@ interface ReceiptItemDao {
     @Insert
     suspend fun insertAll(items: List<ReceiptItemDBModel>): List<Long>
 
+    @Query("SELECT * FROM receipt_items WHERE receiptId = :receiptId")
+    suspend fun getByReceiptId(receiptId: Long): List<ReceiptItemDBModel>
+
+    @Query("DELETE FROM receipt_items WHERE receiptId = :receiptId")
+    suspend fun deleteByReceiptId(receiptId: Long): Int
+
     @Query("SELECT * FROM receipt_items WHERE id = :itemId")
     fun getById(itemId: Long): Flow<ReceiptItemDBModel?>
 }

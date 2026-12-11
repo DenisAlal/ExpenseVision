@@ -1,0 +1,13 @@
+<resources>
+    <string name="analytics_spent_period">Spent for the period</string>
+    <string name="analytics_categories">Categories</string>
+    <string name="analytics_expenses">Expenses</string>
+    <string name="analytics_empty">No expenses for this period</string>
+    <string name="analytics_error">Could not load analytics</string>
+    <string name="analytics_period">Period</string>
+    <string name="analytics_apply">Apply</string>
+    <string name="analytics_cancel">Cancel</string>
+    <string name="analytics_delta">%1$s %2$d%% vs previous period</string>
+    <string name="analytics_chart_hint">Tap a bar to see the day total</string>
+    <string name="analytics_title">Analytics</string>
+</resources>

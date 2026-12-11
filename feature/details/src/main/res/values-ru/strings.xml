@@ -1,0 +1,29 @@
+<resources>
+    <string name="details_title">Чек</string>
+    <string name="details_delete">Удалить чек</string>
+    <string name="details_edit">Редактировать чек</string>
+    <string name="details_save">Сохранить изменения</string>
+    <string name="details_cancel">Отмена</string>
+    <string name="details_delete_title">Удалить чек?</string>
+    <string name="details_delete_message">Действие нельзя отменить.</string>
+    <string name="details_store">Магазин</string>
+    <string name="details_sum">Сумма</string>
+    <string name="details_date">Дата</string>
+    <string name="details_date_unknown">Дата не указана</string>
+    <string name="details_category">Категория: %1$s</string>
+    <string name="details_items">Позиции</string>
+    <string name="details_no_items">Нет позиций</string>
+    <string name="details_item_name">Название</string>
+    <string name="details_item_qty">Кол-во</string>
+    <string name="details_item_price">Цена</string>
+    <string name="details_item_total">Сумма</string>
+    <string name="details_add_item">Добавить позицию</string>
+    <string name="details_delete_item">Удалить позицию</string>
+    <string name="details_not_found">Чек не найден</string>
+    <string name="details_error">Не удалось загрузить чек</string>
+    <string name="details_save_error">Не удалось сохранить чек</string>
+    <string name="details_delete_error">Не удалось удалить чек</string>
+    <string name="details_saved">Сохранено</string>
+    <string name="details_close">Закрыть</string>
+    <string name="details_qty_price">%1$d × %2$s</string>
+</resources>

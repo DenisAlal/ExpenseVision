@@ -1,4 +1,4 @@
-package com.denalal.expensevision.feature.home.component
+package com.denalal.expensevision.core.designsystem.text
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember

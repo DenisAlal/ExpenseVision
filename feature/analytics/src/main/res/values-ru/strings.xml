@@ -1,0 +1,13 @@
+<resources>
+    <string name="analytics_spent_period">Потрачено за период</string>
+    <string name="analytics_categories">Категории</string>
+    <string name="analytics_expenses">Расходы</string>
+    <string name="analytics_empty">Нет расходов за этот период</string>
+    <string name="analytics_error">Не удалось загрузить аналитику</string>
+    <string name="analytics_period">Период</string>
+    <string name="analytics_apply">Применить</string>
+    <string name="analytics_cancel">Отмена</string>
+    <string name="analytics_delta">%1$s %2$d%% к прошлому периоду</string>
+    <string name="analytics_chart_hint">Нажми на столбик, чтобы увидеть сумму за день</string>
+    <string name="analytics_title">Аналитика</string>
+</resources>

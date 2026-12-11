@@ -25,7 +25,7 @@ import kotlin.math.roundToInt
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     repository: ReceiptRepository,
-    private val clock: Clock,
+    clock: Clock,
 ) : ViewModel() {
     private val currentMonth: YearMonth = YearMonth.now(clock)
     private val preMonth = currentMonth.minusMonths(1)
@@ -42,7 +42,8 @@ class HomeViewModel @Inject constructor(
                 repository.observeTotal(prevFrom, prevTo, f.category),
                 repository.observeDailyTotals(from, to, f.category),
                 repository.observeRecent(limit = 10, category = f.category),
-            ) { current, previous, daily, recent ->
+                repository.observeCategories(from = from, to = to),
+            ) { current, previous, daily, recent, categories ->
                 HomeUIState.Success(
                     receipts = recent,
                     monthTotal = current,
@@ -51,6 +52,7 @@ class HomeViewModel @Inject constructor(
                     analyzePercent = if (previous > 0) ((current - previous) * 100.0 / previous).roundToInt() else null,
                     dailyTotals = daily,
                     filters = f,
+                    availableCategories = categories,
                 )
             }
         }

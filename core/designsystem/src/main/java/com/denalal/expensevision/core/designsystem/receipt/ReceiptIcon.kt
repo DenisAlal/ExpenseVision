@@ -1,4 +1,4 @@
-package com.denalal.expensevision.feature.home.component
+package com.denalal.expensevision.core.designsystem.receipt
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

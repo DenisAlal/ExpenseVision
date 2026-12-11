@@ -6,6 +6,7 @@ import com.denalal.expensevision.core.database.dao.ReceiptDao
 import com.denalal.expensevision.core.database.dao.ReceiptItemDao
 import com.denalal.expensevision.core.database.mapper.toDB
 import com.denalal.expensevision.core.database.mapper.toDomain
+import com.denalal.expensevision.core.model.CategoryTotalRow
 import com.denalal.expensevision.core.model.CategoryType
 import com.denalal.expensevision.core.model.ReceiptItemModel
 import com.denalal.expensevision.core.model.ReceiptModel
@@ -34,8 +35,27 @@ class ReceiptRepositoryImpl @Inject constructor(
         receiptId
     }
 
-    override fun observeAll(): Flow<List<ReceiptModel>> =
-        receiptDao.observeAll().map { rows -> rows.map { it.toDomain() } }
+    override suspend fun updateReceiptWithItems(
+        receipt: ReceiptModel,
+        items: List<ReceiptItemModel>,
+    ): Unit = db.withWriteTransaction {
+        receiptDao.update(receipt.toDB())
+        itemDao.deleteByReceiptId(receipt.id)
+        if (items.isNotEmpty()) {
+            itemDao.insertAll(
+                items.map {
+                    it.copy(id = 0, receiptId = receipt.id).toDB()
+                }
+            )
+        }
+    }
+
+    override suspend fun deleteReceipt(id: Long): Unit = db.withWriteTransaction {
+        receiptDao.deleteById(id)
+    }
+
+    override fun observeById(id: Long): Flow<ReceiptModel?> =
+        receiptDao.observeById(id).map { it?.toDomain() }
 
     override fun observeTotal(from: Long, to: Long, category: CategoryType?) =
         receiptDao.observeTotal(from, to, category?.name).map { it.total }
@@ -46,4 +66,27 @@ class ReceiptRepositoryImpl @Inject constructor(
 
     override fun observeRecent(limit: Int, category: CategoryType?) =
         receiptDao.observeRecent(limit, category?.name).map { rows -> rows.map { it.toDomain() } }
+
+    override fun observeCategories(
+        from: Long,
+        to: Long,
+    ): Flow<List<CategoryType>> =
+        receiptDao.observeCategoryTotals(from, to).map { rows ->
+            val used = rows.map { it.category }.toSet()
+            CategoryType.entries.filter { it.name in used }
+        }
+
+    override fun observeCategoryTotals(
+        from: Long,
+        to: Long,
+    ): Flow<List<CategoryTotalRow>> =
+        receiptDao.observeCategoryTotals(from, to)
+
+    override fun observeReceipts(
+        from: Long,
+        to: Long,
+        category: CategoryType?,
+    ): Flow<List<ReceiptModel>> =
+        receiptDao.observeReceipts(from, to, category?.name)
+            .map { rows -> rows.map { it.toDomain() } }
 }

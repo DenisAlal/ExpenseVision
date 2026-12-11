@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.draw.clip
@@ -41,7 +42,7 @@ import com.denalal.expensevision.core.designsystem.theme.AnalyticsCardGradient
 import com.denalal.expensevision.core.designsystem.theme.AnalyticsCardPositive
 import com.denalal.expensevision.core.designsystem.theme.AnalyticsCardSpark
 import com.denalal.expensevision.core.designsystem.theme.AnalyticsCardWarning
-import com.denalal.expensevision.core.designsystem.theme.BrandEmerald
+import com.denalal.expensevision.core.designsystem.text.formatMoney
 import com.denalal.expensevision.feature.home.R
 import java.time.YearMonth
 import kotlin.math.abs
@@ -54,15 +55,15 @@ fun MonthAnalyticsCard(
     prevMonth: YearMonth,
     dailyTotals: List<Long>,
     modifier: Modifier = Modifier,
+    onAnalyticsClick: () -> Unit,
 ) {
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .clickable(onClick = onAnalyticsClick)
             .shadow(
-                elevation = 24.dp,
+                elevation = 8.dp,
                 shape = RoundedCornerShape(24.dp),
-                ambientColor = BrandEmerald,
-                spotColor = BrandEmerald,
             )
             .clip(RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(AnalyticsCardGradient))

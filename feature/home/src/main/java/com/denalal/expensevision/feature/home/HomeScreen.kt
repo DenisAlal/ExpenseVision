@@ -16,24 +16,27 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.denalal.expensevision.core.designsystem.text.toMonthYear
 import com.denalal.expensevision.feature.home.component.CategoryFilterRow
 import com.denalal.expensevision.feature.home.component.MonthAnalyticsCard
-import com.denalal.expensevision.feature.home.component.ReceiptCard
-import java.time.YearMonth
+import com.denalal.expensevision.core.designsystem.receipt.ReceiptCard
+import com.denalal.expensevision.core.designsystem.text.monthYearLabel
 
 @Composable
-fun HomeScreen(topPadding: Dp, bottomBarPadding: Dp, vm: HomeViewModel = hiltViewModel()) {
+fun HomeScreen(
+    topPadding: Dp,
+    bottomBarPadding: Dp,
+    onAnalyticsClick: () -> Unit,
+    onReceiptClick: (Long) -> Unit,
+    vm: HomeViewModel = hiltViewModel()
+) {
     val state by vm.state.collectAsStateWithLifecycle()
 
     when (val s = state) {
@@ -55,9 +58,10 @@ fun HomeScreen(topPadding: Dp, bottomBarPadding: Dp, vm: HomeViewModel = hiltVie
                 top = topPadding,
                 bottom = bottomBarPadding + 8.dp,
             ),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
+                Spacer(Modifier.height(12.dp))
                 Text(
                     monthYearLabel(s.curMonth),
                     style = MaterialTheme.typography.titleLarge,
@@ -69,12 +73,14 @@ fun HomeScreen(topPadding: Dp, bottomBarPadding: Dp, vm: HomeViewModel = hiltVie
                     monthTotal = s.monthTotal,
                     deltaPercent = s.analyzePercent,
                     prevMonth = s.prevMonth,
-                    dailyTotals = s.dailyTotals
+                    dailyTotals = s.dailyTotals,
+                    onAnalyticsClick =  onAnalyticsClick
                 )
                 Spacer(Modifier.height(4.dp))
             }
             item {
                 CategoryFilterRow(
+                    categories = s.availableCategories,
                     selected = s.filters.category,
                     onSelect = vm::onCategoryChange,
                 )
@@ -90,7 +96,7 @@ fun HomeScreen(topPadding: Dp, bottomBarPadding: Dp, vm: HomeViewModel = hiltVie
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
-                    TextButton(onClick = {}) {
+                    TextButton(onClick = onAnalyticsClick) {
                         Text(
                             stringResource(R.string.home_filter_all),
                             style = MaterialTheme.typography.titleMedium,
@@ -100,18 +106,13 @@ fun HomeScreen(topPadding: Dp, bottomBarPadding: Dp, vm: HomeViewModel = hiltVie
                 }
             }
             items(s.receipts, key = { it.id }) { receipt ->
-                ReceiptCard(receipt)
+                ReceiptCard(
+                    receipt = receipt,
+                    onClick = { onReceiptClick(receipt.id) },
+                )
             }
         }
 
 
-    }
-}
-
-@Composable
-fun monthYearLabel(month: YearMonth): String {
-    val locale = LocalConfiguration.current.locales[0]
-    return remember(month, locale) {
-        month.toMonthYear(locale)
     }
 }

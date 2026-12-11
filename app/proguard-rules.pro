@@ -1,0 +1,2 @@
+-keep class kotlin.sequences.** { *; }
+-keep class kotlinx.coroutines.** { *; }

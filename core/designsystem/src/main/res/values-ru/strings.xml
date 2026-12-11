@@ -15,4 +15,8 @@
     <string name="category_baby">Детские товары</string>
     <string name="category_alcohol">Алкоголь</string>
     <string name="category_other">Прочее</string>
+    <string name="receipt_item_line">%1$s • %2$s</string>
+    <string name="receipt_amount_rub">%1$s ₽</string>
+    <string name="button_back">Назад</string>
+    <string name="analytics_total">Всего</string>
 </resources>

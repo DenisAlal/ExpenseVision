@@ -160,7 +160,6 @@ class ScanViewModel @Inject constructor(
         val sum = draft.sum ?: return
 
         viewModelScope.launch {
-            _state.value = ScanUiState.Saving
             var imagePath: String? = null
 
             try {
@@ -198,12 +197,6 @@ class ScanViewModel @Inject constructor(
             ScanUiState.Scanning -> {
                 processingJob?.cancel()
                 restoreCroppingOrReset()
-                true
-            }
-
-            ScanUiState.Saving -> {
-                processingJob?.cancel()
-                _state.value = lastEditingState ?: ScanUiState.Idle
                 true
             }
 

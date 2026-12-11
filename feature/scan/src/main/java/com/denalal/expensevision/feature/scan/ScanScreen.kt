@@ -33,16 +33,26 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.denalal.expensevision.core.designsystem.button.FloatingBackButton
 import com.denalal.expensevision.core.model.ReceiptDraftModel
 import com.denalal.expensevision.core.ocr.crop.CropQuad
 import com.denalal.expensevision.feature.scan.component.CameraCapture
 import com.denalal.expensevision.feature.scan.component.CropEditor
 import com.denalal.expensevision.feature.scan.component.EditingContent
-import com.denalal.expensevision.feature.scan.component.FloatingBackButton
 
 @Composable
-fun ScanScreen(vm: ScanViewModel = hiltViewModel(), onNavigateBack: () -> Boolean) {
+fun ScanScreen(
+    vm: ScanViewModel = hiltViewModel(),
+    onNavigateBack: () -> Boolean,
+    onSaved: () -> Unit,
+) {
     val state by vm.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(state) {
+        if (state is ScanUiState.Saved) {
+            onSaved()
+        }
+    }
 
     val handleBack = {
         if (!vm.onBack()) {
@@ -137,15 +147,7 @@ private fun ScanContent(
                 onSave = onSave,
             )
 
-            ScanUiState.Saving -> Centered {
-                LoadingState(R.string.scan_saving)
-            }
-
-            ScanUiState.Saved -> Centered {
-                Text(stringResource(R.string.scan_saved))
-                Spacer(Modifier.height(16.dp))
-                Button(onClick = { onReset() }) { Text(stringResource(R.string.scan_again)) }
-            }
+            ScanUiState.Saved -> Unit
 
             is ScanUiState.Error -> Centered {
                 Text(stringResource(s.messageRes), color = MaterialTheme.colorScheme.error)

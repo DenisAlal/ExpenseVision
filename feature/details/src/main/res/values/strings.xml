@@ -1,0 +1,29 @@
+<resources>
+    <string name="details_title">Receipt</string>
+    <string name="details_delete">Delete receipt</string>
+    <string name="details_edit">Edit receipt</string>
+    <string name="details_save">Save changes</string>
+    <string name="details_cancel">Cancel</string>
+    <string name="details_delete_title">Delete receipt?</string>
+    <string name="details_delete_message">This action cannot be undone.</string>
+    <string name="details_store">Store</string>
+    <string name="details_sum">Amount</string>
+    <string name="details_date">Date</string>
+    <string name="details_date_unknown">No date</string>
+    <string name="details_category">Category: %1$s</string>
+    <string name="details_items">Items</string>
+    <string name="details_no_items">No items</string>
+    <string name="details_item_name">Name</string>
+    <string name="details_item_qty">Qty</string>
+    <string name="details_item_price">Price</string>
+    <string name="details_item_total">Total</string>
+    <string name="details_add_item">Add item</string>
+    <string name="details_delete_item">Delete item</string>
+    <string name="details_not_found">Receipt not found</string>
+    <string name="details_error">Could not load receipt</string>
+    <string name="details_save_error">Could not save receipt</string>
+    <string name="details_delete_error">Could not delete receipt</string>
+    <string name="details_saved">Saved</string>
+    <string name="details_close">Close</string>
+    <string name="details_qty_price">%1$d × %2$s</string>
+</resources>

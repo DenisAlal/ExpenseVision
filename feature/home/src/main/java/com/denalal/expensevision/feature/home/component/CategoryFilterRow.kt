@@ -35,6 +35,7 @@ import com.denalal.expensevision.core.designsystem.category.tint
 
 @Composable
 fun CategoryFilterRow(
+    categories: List<CategoryType>,
     selected: CategoryType?,
     onSelect: (CategoryType?) -> Unit,
     modifier: Modifier = Modifier,
@@ -51,7 +52,7 @@ fun CategoryFilterRow(
                 onClick = { onSelect(null) },
             )
         }
-        items(CategoryType.entries, key = { it.name }) { category ->
+        items(categories, key = { it.name }) { category ->
             CategoryChip(
                 label = stringResource(category.labelRes()),
                 selected = selected == category,
@@ -102,15 +103,19 @@ private fun CategoryChip(
         targetValue = if (selected) 8.dp else 0.dp,
         label = "chipElevation",
     )
-
+    val shadowModifier = if (elevation > 0.dp) {
+        Modifier.shadow(
+            elevation = elevation,
+            shape = shape,
+            ambientColor = MaterialTheme.colorScheme.primary,
+            spotColor = MaterialTheme.colorScheme.primary,
+        )
+    } else {
+        Modifier
+    }
     Row(
         modifier = modifier
-            .shadow(
-                elevation = elevation,
-                shape = shape,
-                ambientColor = MaterialTheme.colorScheme.primary,
-                spotColor = MaterialTheme.colorScheme.primary,
-            )
+            .then(shadowModifier)
             .clip(shape)
             .background(background)
             .border(1.dp, borderColor, shape)

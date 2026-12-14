@@ -29,6 +29,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,7 +55,10 @@ import com.denalal.expensevision.navigation.component.FloatingBottomBar
 import kotlinx.coroutines.launch
 
 @Composable
-fun AppNavHost() {
+fun AppNavHost(
+    openScan: Boolean,
+    onScanConsumed: () -> Unit,
+) {
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
@@ -64,6 +68,13 @@ fun AppNavHost() {
     val scope = rememberCoroutineScope()
     val snackBarHostState = remember { SnackbarHostState() }
     val savedMessage = stringResource(R.string.scan_saved)
+
+    LaunchedEffect(openScan) {
+        if (openScan) {
+            navController.navigate(Route.Scan.route)
+            onScanConsumed()
+        }
+    }
 
     Scaffold(
         snackbarHost = {

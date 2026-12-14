@@ -62,6 +62,7 @@ android {
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.runtime)
@@ -90,11 +91,10 @@ dependencies {
     implementation(project(":core:ocr"))
     implementation(project(":core:designsystem"))
     implementation(project(":feature:scan"))
-    implementation(project(":feature:receipts"))
     implementation(project(":core:settings"))
     implementation(project(":feature:home"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:analytics"))
     implementation(project(":feature:details"))
-
+    implementation(project(":feature:widget"))
 }

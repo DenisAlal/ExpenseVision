@@ -40,7 +40,11 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun setThemeMode(themeMode: ThemeMode) {
-        context.dataStore.edit { it[THEME_KEY] = themeMode.name.lowercase() }
+        ThemeModeCache.write(context, themeMode)
+
+        context.dataStore.edit {
+            it[THEME_KEY] = themeMode.name.lowercase()
+        }
     }
 
     override suspend fun setEnhancement(enhancement: EnhancementType) {

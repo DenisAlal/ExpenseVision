@@ -1,0 +1,7 @@
+<resources>
+    <string name="widget_name">Expenses</string>
+    <string name="widget_description">Spending for the current month</string>
+    <string name="widget_spent_month">Spent this month</string>
+    <string name="widget_amount">%1$s ₽</string>
+    <string name="widget_scan">Scan receipt</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="widget_name">Расходы</string>
+    <string name="widget_description">Траты за текущий месяц</string>
+    <string name="widget_spent_month">Потрачено за месяц</string>
+    <string name="widget_amount">%1$s ₽</string>
+    <string name="widget_scan">Сканировать чек</string>
+</resources>

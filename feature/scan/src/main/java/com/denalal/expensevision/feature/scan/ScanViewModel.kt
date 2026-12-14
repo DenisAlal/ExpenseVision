@@ -26,9 +26,12 @@ import kotlinx.coroutines.withContext
 import kotlin.math.max
 import androidx.core.graphics.scale
 import com.denalal.expensevision.core.database.storage.ReceiptImageStore
+import com.denalal.expensevision.core.model.EnhancementType
 import com.denalal.expensevision.core.model.parser.LineItemParser
+import com.denalal.expensevision.core.model.repository.SettingsRepository
 import com.denalal.expensevision.core.ocr.enhance.DocumentEnhancer
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlin.coroutines.cancellation.CancellationException
 
 @HiltViewModel
@@ -38,7 +41,8 @@ class ScanViewModel @Inject constructor(
     private val quadDetector: ReceiptQuadDetector,
     private val cropper: ReceiptCropper,
     private val enhancer: DocumentEnhancer,
-    private val imageStore: ReceiptImageStore
+    private val imageStore: ReceiptImageStore,
+    private val settings: SettingsRepository,
 ) : ViewModel() {
 
     private val parser = ReceiptParser()
@@ -56,20 +60,78 @@ class ScanViewModel @Inject constructor(
         processingJob?.cancel()
         processingJob = viewModelScope.launch {
             _state.value = ScanUiState.Detecting
+
             try {
+                val autoCrop = runCatching {
+                    withContext(Dispatchers.IO) {
+                        settings.autoCrop.first()
+                    }
+                }.getOrDefault(false)
+
                 val prepared = withContext(Dispatchers.Default) {
                     val scaled = downscale(bitmap, MAX_SIDE)
                     val quad = quadDetector.suggest(scaled)
                         ?: defaultQuad(scaled.width, scaled.height)
                     scaled to quad
                 }
-                _state.value = ScanUiState.Cropping(prepared.first, prepared.second)
+
+                if (autoCrop) {
+                    lastSource = prepared.first
+                    lastQuad = prepared.second
+                    processReceipt(prepared.first, prepared.second)
+                } else {
+                    _state.value = ScanUiState.Cropping(
+                        prepared.first,
+                        prepared.second,
+                    )
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e("ScanViewModel", "prepare failed", e)
                 _state.value = ScanUiState.Error(R.string.scan_error_processing)
             }
+        }
+    }
+
+    private suspend fun processReceipt(
+        source: Bitmap,
+        quad: CropQuad,
+    ) {
+        _state.value = ScanUiState.Scanning
+
+        try {
+            val enhancement = runCatching {
+                withContext(Dispatchers.IO) {
+                    settings.enhancement.first()
+                }
+            }.getOrDefault(EnhancementType.GRAY)
+
+            val binarize = enhancement == EnhancementType.BW
+
+            val (draft, display) = withContext(Dispatchers.Default) {
+                val cropped = cropper.crop(source, quad)
+                val ocrBitmap = enhancer.enhance(
+                    cropped,
+                    binarize = binarize,
+                )
+                val ocrResult = ocrEngine.recognize(ocrBitmap)
+                val raw = ocrResult.text
+
+                val summary = parser.parse(raw)
+                val items = lineItemParser.parse(raw) { message ->
+                    Log.d("ITEM_PARSE", message)
+                }
+
+                summary.copy(items = items) to ocrBitmap
+            }
+
+            _state.value = ScanUiState.Editing(draft, display)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e("ScanViewModel", "recognition failed", e)
+            _state.value = ScanUiState.Error(R.string.scan_error_recognition)
         }
     }
 
@@ -93,58 +155,8 @@ class ScanViewModel @Inject constructor(
 
         processingJob?.cancel()
         processingJob = viewModelScope.launch {
-            _state.value = ScanUiState.Scanning
-            try {
-                val (draft, display) = withContext(Dispatchers.Default) {
-                    val cropped = cropper.crop(s.source, quad)
-                    val ocrBitmap = enhancer.enhance(cropped, binarize = false)
-                    val ocrResult = ocrEngine.recognize(ocrBitmap)
-                    val raw = ocrResult.text
-                    Log.d("OCR", raw)
-
-                    val summary = parser.parse(raw)
-                    val items = lineItemParser.parse(raw) { message ->
-                        Log.d("ITEM_PARSE", message)
-                    }
-                    val draft = summary.copy(items = items)
-                    logParseResult(raw, draft)
-                    draft to ocrBitmap
-                }
-                _state.value = ScanUiState.Editing(draft, display)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e("ScanViewModel", "recognition failed", e)
-                _state.value = ScanUiState.Error(R.string.scan_error_recognition)
-            }
+            processReceipt(s.source, quad)
         }
-    }
-
-
-    private fun logParseResult(rawText: String, draft: ReceiptDraftModel) {
-        Log.d("PARSE", "========== OCR LINES (${rawText.lines().size}) ==========")
-        rawText.lines().forEachIndexed { index, line ->
-            Log.d("PARSE", "%02d | %s".format(index, line))
-        }
-
-        Log.d("PARSE", "========== SUMMARY ==========")
-        Log.d(
-            "PARSE",
-            "date=${draft.date} | sum=${draft.sum} | store=${draft.storeName} | category=${draft.category}",
-        )
-
-        Log.d("PARSE", "========== ITEMS (${draft.items.size}) ==========")
-        draft.items.forEachIndexed { index, item ->
-            Log.d(
-                "PARSE",
-                "[$index] name='${item.name}' | qty=${item.qty} | unit=${item.unitPrice} | total=${item.total}",
-            )
-        }
-
-        val itemsTotal = draft.items.sumOf { it.total ?: 0L }
-        val receiptSum = draft.sum ?: 0L
-        Log.d("PARSE", "itemsTotal=$itemsTotal | receiptSum=$receiptSum | diff=${receiptSum - itemsTotal}")
-        Log.d("PARSE", "============================================")
     }
 
     fun onDraftChanged(draft: ReceiptDraftModel) {
@@ -218,6 +230,7 @@ class ScanViewModel @Inject constructor(
             }
         }
     }
+
     private fun restoreCroppingOrReset() {
         val source = lastSource
         val quad = lastQuad
